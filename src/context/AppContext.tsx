@@ -90,6 +90,7 @@ interface AppContextType {
   placeOrder: (orderData: Omit<Order, 'id' | 'status' | 'trackingTimeline' | 'pointsEarned' | 'createdAt'>) => Order;
   updateOrderStatus: (orderId: string, status: Order['status']) => void;
   loginAs: (role: 'user' | 'admin') => void;
+  login: (email: string, password: string) => { success: boolean; error?: string };
   logout: () => void;
   updateProfile: (profile: Partial<UserProfile>) => void;
 }
@@ -340,17 +341,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       if (storedUser) {
         setCurrentUser(JSON.parse(storedUser));
       } else {
-        // Default guest/logged in user profile
-        const defaultProfile: UserProfile = {
-          name: 'Hizkia Ariel Wijono',
-          email: 'hizkia@example.com',
-          phone: '085123456789',
-          points: 1540,
-          address: 'Jl. Jenderal Sudirman No. 42, Cabean, Semarang Barat, Semarang, 50141',
-          role: 'user'
-        };
-        setCurrentUser(defaultProfile);
-        localStorage.setItem('zb_user', JSON.stringify(defaultProfile));
+        setCurrentUser(null);
       }
     }
   }, []);
@@ -525,27 +516,66 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   // --- USER PROFILE ACTIONS ---
-  const loginAs = (role: 'user' | 'admin') => {
-    if (role === 'admin') {
-      const adminProfile: UserProfile = {
-        name: 'Admin Zona Ban',
-        email: 'admin@zonabansemarang.com',
-        phone: '08111222333',
-        points: 0,
-        address: 'Zona Ban Semarang HQ, Jl. Jend. Sudirman 123, Semarang',
-        role: 'admin'
-      };
-      saveUser(adminProfile);
-    } else {
-      const userProfile: UserProfile = {
-        name: 'Hizkia Ariel Wijono',
-        email: 'hizkia@example.com',
-        phone: '085123456789',
-        points: 1540,
-        address: 'Jl. Jenderal Sudirman No. 42, Cabean, Semarang Barat, Semarang, 50141',
+  const login = (email: string, password: string): { success: boolean; error?: string } => {
+    const formattedEmail = email.toLowerCase().trim();
+    
+    if (formattedEmail === 'admin@zonaban.com') {
+      if (password === 'admin123') {
+        const adminProfile: UserProfile = {
+          name: 'Admin Zona Ban',
+          email: 'admin@zonaban.com',
+          phone: '08111222333',
+          points: 0,
+          address: 'Zona Ban Semarang HQ, Jl. Jend. Sudirman 123, Semarang',
+          role: 'admin'
+        };
+        saveUser(adminProfile);
+        return { success: true };
+      } else {
+        return { success: false, error: 'Password admin salah.' };
+      }
+    }
+
+    if (formattedEmail === 'hizkia@example.com') {
+      if (password === 'customer123') {
+        const userProfile: UserProfile = {
+          name: 'Hizkia Ariel Wijono',
+          email: 'hizkia@example.com',
+          phone: '085123456789',
+          points: 1540,
+          address: 'Jl. Jenderal Sudirman No. 42, Cabean, Semarang Barat, Semarang, 50141',
+          role: 'user'
+        };
+        saveUser(userProfile);
+        return { success: true };
+      } else {
+        return { success: false, error: 'Password customer salah.' };
+      }
+    }
+
+    // Allow custom customer accounts with 'customer123'
+    if (password === 'customer123') {
+      const nameFromEmail = email.split('@')[0];
+      const customUserProfile: UserProfile = {
+        name: nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1),
+        email: formattedEmail,
+        phone: '085987654321',
+        points: 100,
+        address: 'Jl. Jend. Sudirman No. 123, Semarang',
         role: 'user'
       };
-      saveUser(userProfile);
+      saveUser(customUserProfile);
+      return { success: true };
+    }
+
+    return { success: false, error: 'Kombinasi email/password salah. Gunakan password "customer123" untuk mendaftar akun baru.' };
+  };
+
+  const loginAs = (role: 'user' | 'admin') => {
+    if (role === 'admin') {
+      login('admin@zonaban.com', 'admin123');
+    } else {
+      login('hizkia@example.com', 'customer123');
     }
   };
 
@@ -578,6 +608,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         placeOrder,
         updateOrderStatus,
         loginAs,
+        login,
         logout,
         updateProfile
       }}

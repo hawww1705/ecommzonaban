@@ -274,19 +274,7 @@ export const Navbar: React.FC = () => {
                           <ShieldAlert size={14} />
                           Admin Panel
                         </Link>
-                      ) : (
-                        <button 
-                          onClick={() => {
-                            loginAs('admin');
-                            setProfileOpen(false);
-                            router.push('/admin');
-                          }}
-                          className="w-full text-left py-2 px-2 hover:bg-brand-light rounded-lg text-xs font-semibold text-brand-primary flex items-center gap-2"
-                        >
-                          <ShieldAlert size={14} />
-                          Switch to Admin Mode
-                        </button>
-                      )}
+                      ) : null}
                     </div>
                     
                     <button 
@@ -303,16 +291,14 @@ export const Navbar: React.FC = () => {
                   </div>
                 ) : (
                   <div className="text-center py-4">
-                    <p className="text-xs text-brand-secondary mb-3">Please sign in to explore full features.</p>
-                    <button 
-                      onClick={() => {
-                        loginAs('user');
-                        setProfileOpen(false);
-                      }}
-                      className="w-full py-2 bg-brand-primary text-brand-accent text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-brand-accent hover:text-brand-primary transition-colors"
+                    <p className="text-xs text-brand-secondary mb-3">Sign in to check out and track orders.</p>
+                    <Link 
+                      href="/login" 
+                      onClick={() => setProfileOpen(false)}
+                      className="w-full py-2.5 bg-brand-accent-dark text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-brand-primary hover:text-brand-accent-dark transition-colors inline-block text-center"
                     >
-                      Login Simulation
-                    </button>
+                      Sign In
+                    </Link>
                   </div>
                 )}
               </div>

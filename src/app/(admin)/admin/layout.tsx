@@ -15,12 +15,22 @@ export default function AdminLayout({
   const router = useRouter();
   const { currentUser, loginAs } = useApp();
 
-  // Redirect to Home if not logged in as admin (simulated role check)
+  // Redirect to Login if not logged in as admin
   React.useEffect(() => {
-    if (!currentUser || currentUser.role !== 'admin') {
-      loginAs('admin'); // auto-login as admin for sandbox experience!
+    if (currentUser === null || (currentUser && currentUser.role !== 'admin')) {
+      router.push('/login');
     }
-  }, [currentUser, loginAs]);
+  }, [currentUser, router]);
+
+  // Prevent rendering if not authorized admin
+  if (!currentUser || currentUser.role !== 'admin') {
+    return (
+      <div className="min-h-screen bg-brand-light flex flex-col items-center justify-center gap-4 text-xs font-semibold text-brand-primary">
+        <span className="animate-spin rounded-full h-5 w-5 border-2 border-brand-primary border-t-transparent"></span>
+        <span>Checking authorization credentials...</span>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-brand-light">

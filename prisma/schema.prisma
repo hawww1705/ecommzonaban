@@ -1,0 +1,55 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Product {
+  id           String   @id @default(uuid())
+  name         String
+  brand        String
+  category     String   // e.g., matic, sport, bebek, trail, wheels, accessories
+  size         String   // e.g., R14, R17
+  sizeText     String   // e.g., 110/80 - 14
+  price        Float
+  discount     Int      @default(0) // percentage discount
+  rating       Float    @default(5.0)
+  numReviews   Int      @default(0)
+  isTubeless   Boolean  @default(true)
+  description  String
+  compatibility String  // comma-separated list of motor models
+  image        String   // URL to image
+  stock        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Order {
+  id            String   @id @default(uuid())
+  customerName  String
+  customerPhone String
+  vehicle       String   // e.g., Honda Vario 150
+  service       String   // e.g., Tire Replacement, Wheel Installation
+  total         Float
+  paymentMethod String   // e.g., QRIS, Virtual Account, Credit Card
+  status        String   // e.g., Pending, Paid, Packing, Shipping, Completed, Cancelled
+  items         Json     // Array of items in the order
+  address       String   // Shipping address
+  courier       String   // e.g., JNE, J&T, SiCepat
+  shippingCost  Float
+  trackingTimeline Json  // Timeline logs: { status: String, time: String }[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Customer {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  points       Int      @default(0)
+  address      String?
+  createdAt    DateTime @default(now())
+}
